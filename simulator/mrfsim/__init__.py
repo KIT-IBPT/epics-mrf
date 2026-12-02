@@ -302,7 +302,7 @@ async def main(args: collections.abc.Sequence[str] | None = None) -> None:
         "vme-evg-230": vme_evg_230_simulator,
         "vme-evm-300": vme_evm_300_simulator,
         "vme-evr-230": vme_evr_230_simulator,
-        "vme-evr-300": vme_evm_300_simulator,
+        "vme-evr-300": vme_evr_300_simulator,
     }
 
     parser = argparse.ArgumentParser()
@@ -363,4 +363,4 @@ def vme_evr_300_simulator() -> DeviceSimulator:
     Returns:
         instance that simulates a VME-EVR-300.
     """
-    return DeviceSimulator(MEMORY_SIZE_EVM, ADDRESS_OFFSET_VME_EVR_300)
+    return DeviceSimulator(MEMORY_SIZE_EVR, ADDRESS_OFFSET_VME_EVR_300)
