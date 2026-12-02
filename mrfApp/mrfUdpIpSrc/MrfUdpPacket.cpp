@@ -87,6 +87,7 @@ MrfUdpPacket::MrfUdpPacket(const MrfUdpPacket &copyFrom) {
 
 MrfUdpPacket &MrfUdpPacket::operator=(const MrfUdpPacket &assignFrom) {
   this->packet = assignFrom.packet;
+  this->protocolVersion = assignFrom.protocolVersion;
   return *this;
 }
 
