@@ -581,7 +581,7 @@ void MrfUdpIpClient::queueReadRequest16(
   {
     std::lock_guard<std::recursive_mutex> lock(mutex);
     auto request = std::make_shared<Request>(
-      callback, AccessType::READ16, address, 0, true, protocolVersion
+      callback, AccessType::read16, address, 0, true, protocolVersion
     );
     newRequests.emplace_back(std::move(request));
     sendSelector.wakeUp();
@@ -591,7 +591,7 @@ void MrfUdpIpClient::queueReadRequest16(
 void MrfUdpIpClient::queueReadRequest32(
   std::uint32_t address, const std::shared_ptr<RequestCallback32> &callback
 ) {
-  if (protocolVersion == ProtocolVersion::V1) {
+  if (protocolVersion == ProtocolVersion::v1) {
     throw std::logic_error(
       "32-bit operations are not supported when using protocol version 1."
     );
@@ -604,7 +604,7 @@ void MrfUdpIpClient::queueReadRequest32(
   {
     std::lock_guard<std::recursive_mutex> lock(mutex);
     auto request = std::make_shared<Request>(
-      callback, AccessType::READ32, address, 0, true
+      callback, AccessType::read32, address, 0, true
     );
     newRequests.emplace_back(std::move(request));
     sendSelector.wakeUp();
@@ -617,7 +617,7 @@ void MrfUdpIpClient::queueWriteRequest16(
   std::shared_ptr<RequestCallback16> const &callback,
   bool readback
 ) {
-  if (!readback && protocolVersion == ProtocolVersion::V1) {
+  if (!readback && protocolVersion == ProtocolVersion::v1) {
     throw std::logic_error(
       "Write operations without readback are not supported when using "
       "protocol version 1."
@@ -631,7 +631,7 @@ void MrfUdpIpClient::queueWriteRequest16(
   {
     std::lock_guard<std::recursive_mutex> lock(mutex);
     auto accessType = (
-      readback ? AccessType::WRITE16 : AccessType::WRITE16_NO_READBACK
+      readback ? AccessType::write16 : AccessType::write16NoReadback
     );
     auto request = std::make_shared<Request>(
       callback, accessType, address, data, false, protocolVersion
@@ -647,7 +647,7 @@ void MrfUdpIpClient::queueWriteRequest32(
   const std::shared_ptr<RequestCallback32> &callback,
   bool readback
 ) {
-  if (protocolVersion == ProtocolVersion::V1) {
+  if (protocolVersion == ProtocolVersion::v1) {
     throw std::logic_error(
       "32-bit operations are not supported when using protocol version 1."
     );
@@ -660,7 +660,7 @@ void MrfUdpIpClient::queueWriteRequest32(
   {
     std::lock_guard<std::recursive_mutex> lock(mutex);
     auto accessType = (
-      readback ? AccessType::WRITE32 : AccessType::WRITE32_NO_READBACK
+      readback ? AccessType::write32 : AccessType::write32NoReadback
     );
     auto request = std::make_shared<Request>(
       callback, accessType, address, data, false

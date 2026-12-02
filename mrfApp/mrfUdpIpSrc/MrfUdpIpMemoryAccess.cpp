@@ -76,7 +76,7 @@ void MrfUdpIpMemoryAccess::writeUInt16(
   bool readback = true;
   switch (readbackMode) {
   case ReadbackMode::may:
-    if (client.getProtocolVersion() == ProtocolVersion::V1) {
+    if (client.getProtocolVersion() == ProtocolVersion::v1) {
       readback = true;
     } else {
       readback = false;
@@ -86,7 +86,7 @@ void MrfUdpIpMemoryAccess::writeUInt16(
     readback = true;
     break;
   case ReadbackMode::mustNot:
-    if (client.getProtocolVersion() == ProtocolVersion::V1) {
+    if (client.getProtocolVersion() == ProtocolVersion::v1) {
       throw std::invalid_argument(
         "ReadbackMode::mustNot is not supported for protocol version 1."
       );

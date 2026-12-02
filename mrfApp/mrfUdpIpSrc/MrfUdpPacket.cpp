@@ -55,7 +55,7 @@ MrfUdpPacket::MrfUdpPacket(
   std::uint32_t ref,
   std::int8_t status
 ) :
-  protocolVersion(ProtocolVersion::V1)
+  protocolVersion(ProtocolVersion::v1)
 {
   this->packet.v1.accessType = accessType;
   this->packet.v1.address = htonl(address);
@@ -71,7 +71,7 @@ MrfUdpPacket::MrfUdpPacket(
   std::uint32_t ref,
   std::int8_t status
 ) :
-  protocolVersion(ProtocolVersion::V2)
+  protocolVersion(ProtocolVersion::v2)
 {
   this->packet.v2.accessType = accessType;
   this->packet.v2.address = htonl(address);
@@ -92,9 +92,9 @@ MrfUdpPacket &MrfUdpPacket::operator=(const MrfUdpPacket &assignFrom) {
 
 std::uint8_t MrfUdpPacket::getAccessType() const {
   switch (this->protocolVersion) {
-  case ProtocolVersion::V1:
+  case ProtocolVersion::v1:
     return this->packet.v1.accessType;
-  case ProtocolVersion::V2:
+  case ProtocolVersion::v2:
     return this->packet.v2.accessType;
   }
   throw std::logic_error("Unhandled protocol version");
@@ -102,9 +102,9 @@ std::uint8_t MrfUdpPacket::getAccessType() const {
 
 std::uint32_t MrfUdpPacket::getAddress() const {
   switch (this->protocolVersion) {
-  case ProtocolVersion::V1:
+  case ProtocolVersion::v1:
     return ntohl(this->packet.v1.address);
-  case ProtocolVersion::V2:
+  case ProtocolVersion::v2:
     return ntohl(this->packet.v2.address);
   }
   throw std::logic_error("Unhandled protocol version");
@@ -112,9 +112,9 @@ std::uint32_t MrfUdpPacket::getAddress() const {
 
 std::uint32_t MrfUdpPacket::getData() const {
   switch (this->protocolVersion) {
-  case ProtocolVersion::V1:
+  case ProtocolVersion::v1:
     return ntohs(this->packet.v1.data);
-  case ProtocolVersion::V2:
+  case ProtocolVersion::v2:
     return ntohl(this->packet.v2.data);
   }
   throw std::logic_error("Unhandled protocol version");
@@ -122,9 +122,9 @@ std::uint32_t MrfUdpPacket::getData() const {
 
 std::uint32_t MrfUdpPacket::getRef() const {
   switch (this->protocolVersion) {
-  case ProtocolVersion::V1:
+  case ProtocolVersion::v1:
     return ntohl(this->packet.v1.ref);
-  case ProtocolVersion::V2:
+  case ProtocolVersion::v2:
     return ntohl(this->packet.v2.ref);
   }
   throw std::logic_error("Unhandled protocol version");
@@ -132,9 +132,9 @@ std::uint32_t MrfUdpPacket::getRef() const {
 
 std::int8_t MrfUdpPacket::getStatus() const {
   switch (this->protocolVersion) {
-  case ProtocolVersion::V1:
+  case ProtocolVersion::v1:
     return this->packet.v1.status;
-  case ProtocolVersion::V2:
+  case ProtocolVersion::v2:
     return this->packet.v2.status;
   }
   throw std::logic_error("Unhandled protocol version");
@@ -150,9 +150,9 @@ void MrfUdpPacket::receive(int socket) {
     throw std::system_error(errno, std::generic_category());
   }
   if (numberOfBytesRead == sizeof(OnWirePacketV1)) {
-    this->protocolVersion = ProtocolVersion::V1;
+    this->protocolVersion = ProtocolVersion::v1;
   } else if (numberOfBytesRead == sizeof(OnWirePacketV2)) {
-    this->protocolVersion = ProtocolVersion::V2;
+    this->protocolVersion = ProtocolVersion::v2;
   } else {
     throw std::range_error("Received UDP packet has wrong size.");
   }
@@ -164,10 +164,10 @@ void MrfUdpPacket::send(int socket, int flags) const {
   // this, so we initialize the variable in order to avoid a compiler warning.
   std::size_t packetSize = 0;
   switch (this->protocolVersion) {
-  case ProtocolVersion::V1:
+  case ProtocolVersion::v1:
     packetSize = sizeof(OnWirePacketV1);
     break;
-  case ProtocolVersion::V2:
+  case ProtocolVersion::v2:
     packetSize = sizeof(OnWirePacketV2);
     break;
   }
@@ -179,9 +179,9 @@ void MrfUdpPacket::send(int socket, int flags) const {
 
 void MrfUdpPacket::setRef(std::uint32_t ref) {
   switch (this->protocolVersion) {
-  case ProtocolVersion::V1:
+  case ProtocolVersion::v1:
     this->packet.v1.ref = htonl(ref);
-  case ProtocolVersion::V2:
+  case ProtocolVersion::v2:
     this->packet.v2.ref = htonl(ref);
   }
 }

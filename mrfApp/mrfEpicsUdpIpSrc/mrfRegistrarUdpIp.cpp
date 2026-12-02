@@ -597,14 +597,14 @@ void createUdpIpDevice(
 ) {
   std::shared_ptr<MrfUdpIpMemoryAccess> rawDevice;
   switch (protocolVersion) {
-  case ProtocolVersion::V1:
+  case ProtocolVersion::v1:
     rawDevice = (
       std::make_shared<MrfUdpIpMemoryAccessV1>(
         hostName, baseAddress, queueTimeout, requestTimeout
       )
     );
     break;
-  case ProtocolVersion::V2:
+  case ProtocolVersion::v2:
     rawDevice = (
       std::make_shared<MrfUdpIpMemoryAccessV2>(
         hostName, baseAddress, queueTimeout, requestTimeout
@@ -792,7 +792,7 @@ static void iocshMrfUdpIpVmeEvg230DeviceFunc(
   MRF_IOC_SET_ERROR(
     iocshMrfUdpIpDeviceFunc(
       args,
-      ProtocolVersion::V1,
+      ProtocolVersion::v1,
       MrfUdpIpMemoryAccess::baseAddressVmeEvgRegister,
       preheatCacheVmeEvg230
     )
@@ -808,7 +808,7 @@ static void iocshMrfUdpIpVmeEvm300DeviceFunc(
   MRF_IOC_SET_ERROR(
     iocshMrfUdpIpDeviceFunc(
       args,
-      ProtocolVersion::V2,
+      ProtocolVersion::v2,
       MrfUdpIpMemoryAccess::baseAddressVmeEvmRegister,
       preheatCacheVmeEvm300
     )
@@ -824,7 +824,7 @@ static void iocshMrfUdpIpVmeEvr230DeviceFunc(
   MRF_IOC_SET_ERROR(
     iocshMrfUdpIpDeviceFunc(
       args,
-      ProtocolVersion::V1,
+      ProtocolVersion::v1,
       MrfUdpIpMemoryAccess::baseAddressVmeEvr230Register,
       preheatCacheVmeEvr230Rf
     )
@@ -841,7 +841,7 @@ static void iocshMrfUdpIpVmeEvr230RfDeviceFunc(
   MRF_IOC_SET_ERROR(
     iocshMrfUdpIpDeviceFunc(
       args,
-      ProtocolVersion::V1,
+      ProtocolVersion::v1,
       MrfUdpIpMemoryAccess::baseAddressVmeEvr230Register,
       preheatCacheVmeEvr230Rf
     )
@@ -857,7 +857,7 @@ static void iocshMrfUdpIpVmeEvr300DeviceFunc(
   MRF_IOC_SET_ERROR(
     iocshMrfUdpIpDeviceFunc(
       args,
-      ProtocolVersion::V2,
+      ProtocolVersion::v2,
       MrfUdpIpMemoryAccess::baseAddressVmeEvr300Register,
       preheatCacheVmeEvr300
     )

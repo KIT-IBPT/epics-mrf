@@ -201,34 +201,34 @@ private:
     /**
      * Read word.
      */
-    READ16 = 1,
+    read16 = 1,
 
     /**
      * Read double word (only valid with protocol version 2).
      */
-    READ32 = 4,
+    read32 = 4,
 
     /**
      * Write word.
      */
-    WRITE16 = 2,
+    write16 = 2,
 
     /**
      * Write word without reading back the register (only valid with protocol
      * version 2).
      */
-    WRITE16_NO_READBACK = 3,
+    write16NoReadback = 3,
 
     /**
      * Write double word (only valid with protocol version 2).
      */
-    WRITE32 = 5,
+    write32 = 5,
 
     /**
      * Write double word without reading back the register (only valid with
      * protocol version 2).
      */
-    WRITE32_NO_READBACK = 6
+    write32NoReadback = 6
   };
 
   /**
@@ -261,7 +261,7 @@ private:
       // uses a 32-bit data field. Protocol version 2 can still be used to
       // access 16-bit registers. This happens by specifying the respective
       // access type.
-      if (protocolVersion == ProtocolVersion::V1) {
+      if (protocolVersion == ProtocolVersion::v1) {
         packet = MrfUdpPacket(
           static_cast<std::int8_t>(accessType), address, data, 0, 0
         );

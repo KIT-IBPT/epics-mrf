@@ -40,7 +40,7 @@ namespace mrf {
 MrfUdpIpMemoryAccessV2::MrfUdpIpMemoryAccessV2(
   const std::string &hostName, std::uint32_t baseAddress
 ) :
-  MrfUdpIpMemoryAccess(ProtocolVersion::V2, hostName, baseAddress)
+  MrfUdpIpMemoryAccess(ProtocolVersion::v2, hostName, baseAddress)
 {
 }
 
@@ -51,7 +51,7 @@ MrfUdpIpMemoryAccessV2::MrfUdpIpMemoryAccessV2(
   const std::chrono::duration<double> &requestTimeout
 ) :
   MrfUdpIpMemoryAccess(
-    ProtocolVersion::V2, hostName, baseAddress, queueTimeout, requestTimeout
+    ProtocolVersion::v2, hostName, baseAddress, queueTimeout, requestTimeout
   )
 {
 }

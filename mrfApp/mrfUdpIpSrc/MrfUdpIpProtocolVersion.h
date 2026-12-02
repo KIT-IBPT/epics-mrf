@@ -48,7 +48,7 @@ enum class MrfUdpIpProtocolVersion {
    * always imply a subsequent read operation, returning the value read from
    * the register after writing to it.
    */
-  V1,
+  v1,
 
   /**
    * Protocol version 2.
@@ -57,7 +57,7 @@ enum class MrfUdpIpProtocolVersion {
    * operatioins can (but do not have to) include a subsequent read operation
    * from the register.
    */
-  V2
+  v2
 
 };
 
