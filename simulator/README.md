@@ -51,3 +51,18 @@ supporting the UDP/IP protocol.
 When only the simulated network interface is required, the `mrfsim` module can
 be run directly. Run `python3 -m mrfsim --help` for information about the
 available command-line options.
+
+## Protocol versions
+
+The simulators for the VME-EVG-230 and VME-EVR-230(RF) only support version 1
+of the UDP/IP protocol (16-bit reads and writes, where each write is followed
+by a read-back). This is consistent with the protocol versions supported by
+this hardware generation.
+
+The simulators for the VME-EVM-300 and VME-EVR-300 support version 1 and
+version 2 of the protocol. Protocol version 2 adds 32-bit reads and writes, and
+writes without read-back. The protocol version is detected from the size of
+each request packet (12 bytes for version 1, 16 bytes for version 2), and the
+response uses the same version as the request. Like the actual devices, the
+simulator truncates the value of a 16-bit write sent with protocol version 2 to
+16 bits.

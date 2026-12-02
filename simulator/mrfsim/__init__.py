@@ -6,10 +6,10 @@ import argparse
 import asyncio
 import collections.abc
 import dataclasses
+import enum
 import logging
 import struct
 import typing
-
 
 # Address offset used by the VME-EVG-230.
 ADDRESS_OFFSET_VME_EVG_230 = 0x80000000
@@ -32,46 +32,205 @@ MEMORY_SIZE_EVM = 0x40000
 # Memory size for an EVR.
 MEMORY_SIZE_EVR = 0x38000
 
-# Structure representing a UDP packet of the MRF protocol.
-_mrf_packet_struct = struct.Struct("!BbHII")
+# Structure representing a UDP packet of the MRF protocol (version 1).
+_mrf_packet_v1_struct = struct.Struct("!BbHII")
+
+# Structure representing a UDP packet of the MRF protocol (version 2).
+_mrf_packet_v2_struct = struct.Struct("!BbHIII")
 
 # Logger for this module.
 logger = logging.getLogger(__name__)
 
 
+class _AccessType(enum.IntEnum):
+    """
+    Type of memory access requested by a packet.
+
+    The access types that are marked as only valid with protocol version 2
+    are rejected when they are used in a packet that uses protocol version 1.
+    """
+
+    READ16 = 1
+    """
+    Read a 16-bit word.
+    """
+
+    WRITE16 = 2
+    """
+    Write a 16-bit word and read it back.
+    """
+
+    WRITE16_NO_READBACK = 3
+    """
+    Write a 16-bit word without reading it back (only valid with protocol
+    version 2).
+    """
+
+    READ32 = 4
+    """
+    Read a 32-bit word (only valid with protocol version 2).
+    """
+
+    WRITE32 = 5
+    """
+    Write a 32-bit word and read it back (only valid with protocol version 2).
+    """
+
+    WRITE32_NO_READBACK = 6
+    """
+    Write a 32-bit word without reading it back (only valid with protocol
+    version 2).
+    """
+
+
+class _ProtocolVersion(enum.Enum):
+    """
+    Version of the MRF UDP/IP protocol used by a packet.
+    """
+
+    V1 = 1
+    """
+    Protocol version 1 (12-byte packets with a 16-bit data field), supporting
+    16-bit reads and writes, where each write is followed by a read-back.
+    """
+
+    V2 = 2
+    """
+    Protocol version 2 (16-byte packets with a 32-bit data field), supporting
+    16-bit and 32-bit reads and writes, with or without read-back.
+    """
+
+
+class _Status(enum.IntEnum):
+    """
+    Status code of a response packet.
+    """
+
+    OK = 0
+    """
+    The request was processed successfully.
+    """
+
+    INVALID_ADDRESS = -1
+    """
+    The requested address is invalid.
+    """
+
+    FPGA_TIMEOUT = -2
+    """
+    The FPGA did not respond in time (never reported by the simulator because
+    it does not simulate the FPGA).
+    """
+
+    INVALID_COMMAND = -3
+    """
+    The requested access type is invalid.
+    """
+
+
 @dataclasses.dataclass
 class _MrfPacket:
+    """
+    Packet of the MRF UDP/IP protocol.
+
+    The ``protocol_version`` defines the on-wire format. In protocol version 1,
+    the ``data`` field is 16 bits wide, in protocol version 2 it is 32 bits
+    wide.
+    """
 
     access_type: int
     address: int
     data: int
+    protocol_version: _ProtocolVersion
     ref: int
     status: int
 
     @staticmethod
-    def decode(  # pylint: disable=missing-function-docstring
+    def decode(
         packet_data: typing.Union[bytearray, bytes],
+        protocol_v2_supported: bool,
     ) -> "_MrfPacket":
-        if len(memoryview(packet_data)) != _mrf_packet_struct.size:
-            raise ValueError(
-                f"Packet size is {len(memoryview(packet_data))} bytes, not "
-                "the expected {self._protocol_struct.size} bytes.",
-            )
-        access_type, status, data, address, ref = _mrf_packet_struct.unpack(
-            packet_data
-        )
-        return _MrfPacket(access_type, address, data, ref, status)
+        """
+        Decode a packet.
 
-    def encode(self) -> bytes:  # pylint: disable=missing-function-docstring
-        return _mrf_packet_struct.pack(
-            self.access_type, self.status, self.data, self.address, self.ref
+        The protocol version is inferred from the size of the packet.
+
+        Args:
+            packet_data: on-wire representation of the packet.
+            protocol_v2_supported: whether packets using protocol version 2
+                are accepted. If ``False``, only packets using protocol
+                version 1 are accepted.
+
+        Returns:
+            decoded packet.
+
+        Raises:
+            ValueError: if the size of the packet does not match the size of
+                any of the supported protocol versions.
+        """
+        packet_size = len(packet_data)
+        if packet_size == _mrf_packet_v1_struct.size:
+            access_type, status, data, address, ref = (
+                _mrf_packet_v1_struct.unpack(packet_data)
+            )
+            return _MrfPacket(
+                access_type, address, data, _ProtocolVersion.V1, ref, status
+            )
+        if protocol_v2_supported and packet_size == _mrf_packet_v2_struct.size:
+            access_type, status, _, address, ref, data = (
+                _mrf_packet_v2_struct.unpack(packet_data)
+            )
+            return _MrfPacket(
+                access_type, address, data, _ProtocolVersion.V2, ref, status
+            )
+        if protocol_v2_supported:
+            expected_sizes = (
+                f"{_mrf_packet_v1_struct.size} or "
+                f"{_mrf_packet_v2_struct.size}"
+            )
+        else:
+            expected_sizes = f"{_mrf_packet_v1_struct.size}"
+        raise ValueError(
+            f"Packet size is {packet_size} bytes, not the expected "
+            f"{expected_sizes} bytes."
+        )
+
+    def encode(self) -> bytes:
+        """
+        Encode the packet.
+
+        Returns:
+            on-wire representation of the packet, using the format of the
+            packet's protocol version.
+        """
+        if self.protocol_version is _ProtocolVersion.V1:
+            return _mrf_packet_v1_struct.pack(
+                self.access_type,
+                self.status,
+                self.data,
+                self.address,
+                self.ref,
+            )
+        return _mrf_packet_v2_struct.pack(
+            self.access_type,
+            self.status,
+            0,
+            self.address,
+            self.ref,
+            self.data,
         )
 
 
 class _MrfProtocol(asyncio.DatagramProtocol):
 
-    def __init__(self, address_offset: int, simulator: "DeviceSimulator"):
+    def __init__(
+        self,
+        address_offset: int,
+        protocol_v2_supported: bool,
+        simulator: "DeviceSimulator",
+    ):
         self._address_offset = address_offset
+        self._protocol_v2_supported = protocol_v2_supported
         self._simulator = simulator
         self._transport: asyncio.DatagramTransport | None = None
 
@@ -89,7 +248,7 @@ class _MrfProtocol(asyncio.DatagramProtocol):
         self, data: bytes, addr: tuple[str | typing.Any, int]
     ) -> None:
         try:
-            packet = _MrfPacket.decode(data)
+            packet = _MrfPacket.decode(data, self._protocol_v2_supported)
         except ValueError as err:
             logger.error(
                 "Error in packet received from %s:%d: %s",
@@ -101,23 +260,55 @@ class _MrfProtocol(asyncio.DatagramProtocol):
         # Apply the address offset.
         address = packet.address - self._address_offset
         # Process the packet depending on the access type.
-        if packet.access_type == 1:
-            # Read.
-            try:
-                packet.data = self._simulator.read_uint16(address)
-                packet.status = 0
-            except IndexError:
-                packet.status = -1
-        elif packet.access_type == 2:
-            # Write.
-            try:
-                self._simulator.write_uint16(address, packet.data)
-                packet.status = 0
-            except (IndexError, OverflowError):
-                packet.status = -1
+        try:
+            if packet.protocol_version is _ProtocolVersion.V1:
+                self._process_v1(packet, address)
+            else:
+                self._process_v2(packet, address)
+        except IndexError:
+            packet.status = _Status.INVALID_ADDRESS
         # Send the response.
         assert self._transport is not None
         self._transport.sendto(packet.encode(), addr)
+
+    def _process_v1(self, packet: _MrfPacket, address: int) -> None:
+        sim = self._simulator
+        if packet.access_type == _AccessType.READ16:
+            packet.data = sim.read_uint16(address)
+        elif packet.access_type == _AccessType.WRITE16:
+            sim.write_uint16(address, packet.data)
+            packet.data = sim.read_uint16(address)
+        else:
+            packet.status = _Status.INVALID_COMMAND
+            return
+        packet.status = _Status.OK
+
+    def _process_v2(self, packet: _MrfPacket, address: int) -> None:
+        sim = self._simulator
+        if packet.access_type == _AccessType.READ16:
+            packet.data = sim.read_uint16(address)
+        elif packet.access_type == _AccessType.READ32:
+            packet.data = sim.read_uint32(address)
+        elif packet.access_type in (
+            _AccessType.WRITE16,
+            _AccessType.WRITE16_NO_READBACK,
+        ):
+            # Like the firmware of the actual devices, we silently truncate
+            # values that do not fit into 16 bits.
+            sim.write_uint16(address, packet.data & 0xFFFF)
+            if packet.access_type == _AccessType.WRITE16:
+                packet.data = sim.read_uint16(address)
+        elif packet.access_type in (
+            _AccessType.WRITE32,
+            _AccessType.WRITE32_NO_READBACK,
+        ):
+            sim.write_uint32(address, packet.data)
+            if packet.access_type == _AccessType.WRITE32:
+                packet.data = sim.read_uint32(address)
+        else:
+            packet.status = _Status.INVALID_COMMAND
+            return
+        packet.status = _Status.OK
 
 
 class DeviceSimulator:
@@ -132,15 +323,21 @@ class DeviceSimulator:
             simulated device is exposed over the network. This offset is
             substracted from the addresses that are specified when accessing
             the simulated device over the network.
+        protocol_v2_supported: whether the simulated device supports protocol
+            version 2 (in addition to protocol version 1). If ``False``, only
+            protocol version 1 is supported.
     """
 
     def __init__(
         self,
+        *,
         memory_size: int,
         network_address_offset: int,
+        protocol_v2_supported: bool = False,
     ):
         self._memory = bytearray(memory_size)
         self._network_address_offset = network_address_offset
+        self._protocol_v2_supported = protocol_v2_supported
         self._server_stopped_event: asyncio.Event | None = None
         self._transport: asyncio.DatagramTransport | None = None
 
@@ -217,7 +414,11 @@ class DeviceSimulator:
         event_loop = asyncio.get_running_loop()
 
         def create_protocol():
-            return _MrfProtocol(self._network_address_offset, self)
+            return _MrfProtocol(
+                self._network_address_offset,
+                self._protocol_v2_supported,
+                self,
+            )
 
         try:
             self._server_stopped_event = asyncio.Event()
@@ -333,7 +534,10 @@ def vme_evg_230_simulator() -> DeviceSimulator:
     Returns:
         instance that simulates a VME-EVG-230.
     """
-    return DeviceSimulator(MEMORY_SIZE_EVG, ADDRESS_OFFSET_VME_EVG_230)
+    return DeviceSimulator(
+        memory_size=MEMORY_SIZE_EVG,
+        network_address_offset=ADDRESS_OFFSET_VME_EVG_230,
+    )
 
 
 def vme_evm_300_simulator() -> DeviceSimulator:
@@ -341,9 +545,13 @@ def vme_evm_300_simulator() -> DeviceSimulator:
     Return a simulator for the VME-EVM-300.
 
     Returns:
-        instance that simulates a VME-EVG-300.
+        instance that simulates a VME-EVM-300.
     """
-    return DeviceSimulator(MEMORY_SIZE_EVM, ADDRESS_OFFSET_VME_EVM_300)
+    return DeviceSimulator(
+        memory_size=MEMORY_SIZE_EVM,
+        network_address_offset=ADDRESS_OFFSET_VME_EVM_300,
+        protocol_v2_supported=True,
+    )
 
 
 def vme_evr_230_simulator() -> DeviceSimulator:
@@ -353,7 +561,10 @@ def vme_evr_230_simulator() -> DeviceSimulator:
     Returns:
         instance that simulates a VME-EVR-230 or VME-EVR-230RF.
     """
-    return DeviceSimulator(MEMORY_SIZE_EVR, ADDRESS_OFFSET_VME_EVR_230)
+    return DeviceSimulator(
+        memory_size=MEMORY_SIZE_EVR,
+        network_address_offset=ADDRESS_OFFSET_VME_EVR_230,
+    )
 
 
 def vme_evr_300_simulator() -> DeviceSimulator:
@@ -363,4 +574,8 @@ def vme_evr_300_simulator() -> DeviceSimulator:
     Returns:
         instance that simulates a VME-EVR-300.
     """
-    return DeviceSimulator(MEMORY_SIZE_EVR, ADDRESS_OFFSET_VME_EVR_300)
+    return DeviceSimulator(
+        memory_size=MEMORY_SIZE_EVR,
+        network_address_offset=ADDRESS_OFFSET_VME_EVR_300,
+        protocol_v2_supported=True,
+    )
