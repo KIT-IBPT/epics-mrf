@@ -83,13 +83,13 @@ public:
   /**
    * Creates a copy of an existing instance.
    */
-  MrfUdpPacket(const MrfUdpPacket &copyFrom);
+  MrfUdpPacket(const MrfUdpPacket &copyFrom) = default;
 
   /**
    * Updates the fields of this packet with the values of the fields of the
    * specified packet.
    */
-  MrfUdpPacket &operator=(const MrfUdpPacket &assignFrom);
+  MrfUdpPacket &operator=(const MrfUdpPacket &assignFrom) = default;
 
   /**
    * Returns the access type.

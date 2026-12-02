@@ -81,16 +81,6 @@ MrfUdpPacket::MrfUdpPacket(
   this->packet.v2.status = status;
 }
 
-MrfUdpPacket::MrfUdpPacket(const MrfUdpPacket &copyFrom) {
-  *this = copyFrom;
-}
-
-MrfUdpPacket &MrfUdpPacket::operator=(const MrfUdpPacket &assignFrom) {
-  this->packet = assignFrom.packet;
-  this->protocolVersion = assignFrom.protocolVersion;
-  return *this;
-}
-
 std::uint8_t MrfUdpPacket::getAccessType() const {
   switch (this->protocolVersion) {
   case ProtocolVersion::v1:
