@@ -50,9 +50,9 @@ public:
   /**
    * Default constructor.
    *
-   * An instance that is constructed this way has fields that are undefined, so
-   * it is only useful for a subsequent receive operation or for being assigned
-   * from another instance.
+   * An instance that is constructed this way uses protocol version 1 and has
+   * all fields set to zero. It is only useful for a subsequent receive
+   * operation or for being assigned from another instance.
    */
   MrfUdpPacket();
 

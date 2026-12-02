@@ -254,26 +254,27 @@ private:
     ) :
       callback(callback),
       idempotent(idempotent),
-      queueTime(Clock::now()),
-      successOrTimeout(false)
-    {
       // Protocol version 1 uses a 16-bit data field, while protocol version 2
       // uses a 32-bit data field. Protocol version 2 can still be used to
       // access 16-bit registers. This happens by specifying the respective
-      // access type.
-      if (protocolVersion == ProtocolVersion::v1) {
-        packet = MrfUdpPacket(
+      // access type. We select the constructor here instead of assigning the
+      // packet in the constructor body, so that the packet is never
+      // default-constructed (which would cause unnecessary store operations).
+      packet(
+        (protocolVersion == ProtocolVersion::v1)
+        ? MrfUdpPacket(
           static_cast<std::int8_t>(accessType), address, data, 0, 0
-        );
-      } else {
-        packet = MrfUdpPacket(
+        ) : MrfUdpPacket(
           static_cast<std::int8_t>(accessType),
           address,
           static_cast<std::uint32_t>(data),
           0,
           0
-        );
-      }
+        )
+      ),
+      queueTime(Clock::now()),
+      successOrTimeout(false)
+    {
     }
 
     Request(

@@ -45,7 +45,14 @@ extern "C" {
 namespace anka {
 namespace mrf {
 
-MrfUdpPacket::MrfUdpPacket() {
+MrfUdpPacket::MrfUdpPacket() :
+  // Value-initializing the buffer zeroes all of its bytes. The buffer is at
+  // least as large as the packet, so this also zeroes the packet data. This
+  // ensures that a default-constructed packet never contains (and thus never
+  // sends) uninitialized memory.
+  buffer(),
+  protocolVersion(ProtocolVersion::v1)
+{
 }
 
 MrfUdpPacket::MrfUdpPacket(
