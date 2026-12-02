@@ -59,7 +59,7 @@ MrfUdpPacket::MrfUdpPacket(
 {
   this->packet.v1.accessType = accessType;
   this->packet.v1.address = htonl(address);
-  this->packet.v1.data = htonl(data);
+  this->packet.v1.data = htons(data);
   this->packet.v1.ref = htonl(ref);
   this->packet.v1.status = status;
 }
