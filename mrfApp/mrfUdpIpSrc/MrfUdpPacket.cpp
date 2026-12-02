@@ -182,8 +182,10 @@ void MrfUdpPacket::setRef(std::uint32_t ref) {
   switch (this->protocolVersion) {
   case ProtocolVersion::v1:
     this->packet.v1.ref = htonl(ref);
+    break;
   case ProtocolVersion::v2:
     this->packet.v2.ref = htonl(ref);
+    break;
   }
 }
 
