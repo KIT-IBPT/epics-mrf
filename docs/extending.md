@@ -51,8 +51,14 @@ when needed:
   output records. For input records, the value is only read from the device when
   the record is processed.
 - `no_verify`: This option has the effect that the value written to the device
-  is not verified by reading back from the device. This flag implies
-  `no_read_on_init`. This flag is only supported for output records.
+  is not verified by reading back from the device. When the device is accessed
+  through the kernel driver (PCI or PCIe devices) or through version 2 of the
+  UDP/IP protocol, the register is not read back after writing to it, which
+  saves a read operation. With version 1 of the UDP/IP protocol, every write
+  operation implies a read-back, but the value read back is ignored. If the
+  record only uses some of the bits of a register, the register is still read
+  before writing to it, so that the other bits can be preserved. This flag
+  implies `no_read_on_init`. This flag is only supported for output records.
 
 For arrays, there are two additional options:
 

@@ -1,6 +1,6 @@
 /*
- * Copyright 2015-2024 aquenos GmbH.
- * Copyright 2015-2024 Karlsruhe Institute of Technology.
+ * Copyright 2015-2026 aquenos GmbH.
+ * Copyright 2015-2026 Karlsruhe Institute of Technology.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -279,6 +279,14 @@ void MrfWaveformOutRecord::processRecord() {
     // ensures that the callback does not trigger actions prematurely if it is
     // called within the same thread.
     pendingWriteRequests = 1;
+    // We only need the value read back from the device if we want to verify
+    // it. Otherwise, we let the memory access decide whether it reads back the
+    // value, so that it can skip the read when the device supports this.
+    auto readbackMode = (
+      address.isVerify()
+        ? MrfMemoryAccess::ReadbackMode::must
+        : MrfMemoryAccess::ReadbackMode::may
+    );
     for (std::uint32_t arrayIndex = 0; arrayIndex < record->nelm;
         ++arrayIndex) {
       std::uint32_t value;
@@ -312,9 +320,15 @@ void MrfWaveformOutRecord::processRecord() {
         lastValueWritten[arrayIndex] = value;
         ++pendingWriteRequests;
         device->writeUInt32(
+          (
             address.getMemoryAddress()
-                + (sizeof(std::uint32_t) + address.getElementDistance())
-                    * arrayIndex, value, writeCallback);
+            + (sizeof(std::uint32_t) + address.getElementDistance())
+            * arrayIndex
+          ),
+          value,
+          writeCallback,
+          readbackMode
+        );
       }
     }
     // Now we can decrement the number of pending write requests so that it

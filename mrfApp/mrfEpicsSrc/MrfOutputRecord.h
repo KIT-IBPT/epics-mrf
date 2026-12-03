@@ -1,6 +1,6 @@
 /*
- * Copyright 2015-2024 aquenos GmbH.
- * Copyright 2015-2024 Karlsruhe Institute of Technology.
+ * Copyright 2015-2026 aquenos GmbH.
+ * Copyright 2015-2026 Karlsruhe Institute of Technology.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -174,18 +174,33 @@ void MrfOutputRecord<RecordType>::initializeValue() {
 template<typename RecordType>
 void MrfOutputRecord<RecordType>::processPrepare() {
   this->writeRequestValue = this->convertToDevice(this->readRecordValue());
+  // We only need the value read back from the device if we want to verify it.
+  // Otherwise, we let the memory access decide whether it reads back the
+  // value, so that it can skip the read when the device supports this.
+  auto readbackMode = (
+    this->getRecordAddress().isVerify()
+      ? MrfMemoryAccess::ReadbackMode::must
+      : MrfMemoryAccess::ReadbackMode::may
+  );
   switch (this->getRecordAddress().getDataType()) {
   case MrfRecordAddress::DataType::uInt16: {
     auto callback = std::make_shared<CallbackImpl<std::uint16_t>>(*this);
     if (this->getRecordAddress().isZeroOtherBits()
         || this->getMask() == 0xffff) {
       this->getDevice()->writeUInt16(
-          this->getRecordAddress().getMemoryAddress(), this->writeRequestValue,
-          callback);
+        this->getRecordAddress().getMemoryAddress(),
+        this->writeRequestValue,
+        callback,
+        readbackMode
+      );
     } else {
       this->getDevice()->writeUInt16(
-          this->getRecordAddress().getMemoryAddress(), this->writeRequestValue,
-          this->getMask(), callback);
+        this->getRecordAddress().getMemoryAddress(),
+        this->writeRequestValue,
+        this->getMask(),
+        callback,
+        readbackMode
+      );
     }
     break;
   }
@@ -194,12 +209,19 @@ void MrfOutputRecord<RecordType>::processPrepare() {
     if (this->getRecordAddress().isZeroOtherBits()
         || this->getMask() == 0xffffffff) {
       this->getDevice()->writeUInt32(
-          this->getRecordAddress().getMemoryAddress(), this->writeRequestValue,
-          callback);
+        this->getRecordAddress().getMemoryAddress(),
+        this->writeRequestValue,
+        callback,
+        readbackMode
+      );
     } else {
       this->getDevice()->writeUInt32(
-          this->getRecordAddress().getMemoryAddress(), this->writeRequestValue,
-          this->getMask(), callback);
+        this->getRecordAddress().getMemoryAddress(),
+        this->writeRequestValue,
+        this->getMask(),
+        callback,
+        readbackMode
+      );
     }
     break;
   }

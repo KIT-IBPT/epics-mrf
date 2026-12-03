@@ -1,6 +1,6 @@
 /*
- * Copyright 2015-2021 aquenos GmbH.
- * Copyright 2015-2021 Karlsruhe Institute of Technology.
+ * Copyright 2015-2026 aquenos GmbH.
+ * Copyright 2015-2026 Karlsruhe Institute of Technology.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -142,11 +142,14 @@ public:
    * Tells whether the bits written should be verified. If <code>true</code>,
    * the value that is sent by the device after writing is compared with the
    * value written. If it does not match, the write is considered not
-   * successful. If <code>false</code>, the value sent by the device is
-   * discarded. This is useful for registers that do not return the value that
-   * has been written to them (e.g. registers that acts as a trigger). If this
-   * flag is <code>false</code>, this implies that the read-on-init flag is also
-   * <code>false</code>. For input records, this flag does not have any effects.
+   * successful. If <code>false</code>, the write operation does not request
+   * a readback (when supported by the device, the register is not read back
+   * at all), and any value sent by the device is discarded. This is useful
+   * for registers that do not return the value that has been written to them
+   * (e.g. registers that acts as a trigger). If this flag is
+   * <code>false</code>, this implies that the read-on-init flag is also
+   * <code>false</code>. For input records, this flag does not have any
+   * effects.
    */
   inline bool isVerify() const {
     return verify;
