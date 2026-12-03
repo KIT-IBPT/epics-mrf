@@ -84,7 +84,7 @@ public:
    * an exception is thrown. This method delegates the read operation to the
    * memory access which has been passed to the constructor.
    */
-  inline std::uint16_t readUInt16(std::uint32_t address) {
+  inline std::uint16_t readUInt16(std::uint32_t address) override {
     return impl->delegate.readUInt16(address);
   }
 
@@ -102,7 +102,7 @@ public:
     std::uint32_t address,
     std::uint16_t value,
     ReadbackMode readbackMode = ReadbackMode::must
-  ) {
+  ) override {
     // We delegate to the implementation in the super class. This will
     // indirectly call our asynchronous implementation.
     return MrfMemoryAccess::writeUInt16(address, value, readbackMode);
@@ -116,8 +116,10 @@ public:
    * Implementations that can read without blocking might call the callback
    * directly in the calling thread.
    */
-  inline void readUInt16(std::uint32_t address,
-      std::shared_ptr<CallbackUInt16> callback) {
+  inline void readUInt16(
+    std::uint32_t address,
+    std::shared_ptr<CallbackUInt16> callback
+  ) override {
     impl->delegate.readUInt16(address, callback);
   }
 
@@ -136,7 +138,7 @@ public:
     std::uint16_t value,
     std::shared_ptr<CallbackUInt16> callback,
     ReadbackMode readbackMode = ReadbackMode::must
-  ) {
+  ) override {
     impl->writeUInt16(address, value, callback, readbackMode);
   }
 
@@ -147,7 +149,7 @@ public:
    * an exception is thrown.  This method delegates the read operation to the
    * memory access which has been passed to the constructor.
    */
-  inline std::uint32_t readUInt32(std::uint32_t address) {
+  inline std::uint32_t readUInt32(std::uint32_t address) override {
     return impl->delegate.readUInt32(address);
   }
 
@@ -165,7 +167,7 @@ public:
     std::uint32_t address,
     std::uint32_t value,
     ReadbackMode readbackMode = ReadbackMode::must
-  ) {
+  ) override {
     // We delegate to the implementation in the super class. This will
     // indirectly call our asynchronous implementation.
     return MrfMemoryAccess::writeUInt32(address, value, readbackMode);
@@ -179,8 +181,10 @@ public:
    * Implementations that can read without blocking might call the callback
    * directly in the calling thread.
    */
-  inline void readUInt32(std::uint32_t address,
-      std::shared_ptr<CallbackUInt32> callback) {
+  inline void readUInt32(
+    std::uint32_t address,
+    std::shared_ptr<CallbackUInt32> callback
+  ) override {
     impl->delegate.readUInt32(address, callback);
   }
 
@@ -199,7 +203,7 @@ public:
     std::uint32_t value,
     std::shared_ptr<CallbackUInt32> callback,
     ReadbackMode readbackMode = ReadbackMode::must
-  ) {
+  ) override {
     return impl->writeUInt32(address, value, callback, readbackMode);
   }
 
@@ -209,10 +213,19 @@ public:
    * the updated value is written to the register. Other write or update
    * operations to the same register are blocked until this process has
    * finished. This method does not block.
+   *
+   * The readback mode only applies to the write part of the update operation.
+   * When using ReadbackMode::may, the value passed to the callback's success
+   * method must not be used. ReadbackMode::mustNot is not supported because
+   * an update operation always reads the register before writing to it. If
+   * it is specified, this method throws std::invalid_argument.
    */
-  inline void updateUInt16(std::uint32_t address,
-      std::shared_ptr<UpdatingCallbackUInt16> callback) {
-    return impl->updateUInt16(address, callback);
+  inline void updateUInt16(
+    std::uint32_t address,
+    std::shared_ptr<UpdatingCallbackUInt16> callback,
+    ReadbackMode readbackMode = ReadbackMode::must
+  ) override {
+    return impl->updateUInt16(address, callback, readbackMode);
   }
 
   /**
@@ -221,10 +234,19 @@ public:
    * the updated value is written to the register. Other write or update
    * operations to the same register are blocked until this process has
    * finished. This method does not block.
+   *
+   * The readback mode only applies to the write part of the update operation.
+   * When using ReadbackMode::may, the value passed to the callback's success
+   * method must not be used. ReadbackMode::mustNot is not supported because
+   * an update operation always reads the register before writing to it. If
+   * it is specified, this method throws std::invalid_argument.
    */
-  inline void updateUInt32(std::uint32_t address,
-      std::shared_ptr<UpdatingCallbackUInt32> callback) {
-    return impl->updateUInt32(address, callback);
+  inline void updateUInt32(
+    std::uint32_t address,
+    std::shared_ptr<UpdatingCallbackUInt32> callback,
+    ReadbackMode readbackMode = ReadbackMode::must
+  ) override {
+    return impl->updateUInt32(address, callback, readbackMode);
   }
 
   // We want the methods from the base class to participate in overload
@@ -240,7 +262,7 @@ public:
    * This memory access supports interrupts if (and only if) the backing memory
    * access supports interrupts.
    */
-  inline bool supportsInterrupts() const {
+  inline bool supportsInterrupts() const override {
     return impl->delegate.supportsInterrupts();
   }
 
@@ -258,7 +280,8 @@ public:
    * being thrown.
    */
   inline void addInterruptListener(
-      std::shared_ptr<InterruptListener> interruptListener) {
+    std::shared_ptr<InterruptListener> interruptListener
+  ) override {
     return impl->delegate.addInterruptListener(interruptListener);
   }
 
@@ -274,7 +297,8 @@ public:
    * being thrown.
    */
   void removeInterruptListener(
-      std::shared_ptr<InterruptListener> interruptListener) {
+    std::shared_ptr<InterruptListener> interruptListener
+  ) override {
     return impl->delegate.removeInterruptListener(interruptListener);
   }
 
@@ -310,11 +334,17 @@ private:
       ReadbackMode readbackMode
     );
 
-    void updateUInt16(std::uint32_t address,
-        std::shared_ptr<UpdatingCallbackUInt16> callback);
+    void updateUInt16(
+      std::uint32_t address,
+      std::shared_ptr<UpdatingCallbackUInt16> callback,
+      ReadbackMode readbackMode
+    );
 
-    void updateUInt32(std::uint32_t address,
-        std::shared_ptr<UpdatingCallbackUInt32> callback);
+    void updateUInt32(
+      std::uint32_t address,
+      std::shared_ptr<UpdatingCallbackUInt32> callback,
+      ReadbackMode readbackMode
+    );
 
   private:
 
@@ -362,6 +392,7 @@ private:
     public:
       OperationInfo operationInfo;
       bool readFinished = false;
+      ReadbackMode readbackMode = ReadbackMode::must;
       std::shared_ptr<Impl> impl;
       std::shared_ptr<MrfConsistentMemoryAccess::UpdatingCallback<T>> delegate;
 
@@ -481,15 +512,17 @@ void MrfConsistentAsynchronousMemoryAccess::MrfConsistentAsynchronousMemoryAcces
 template<>
 inline void MrfConsistentAsynchronousMemoryAccess::MrfConsistentAsynchronousMemoryAccess::Impl::UpdateCallback<
     std::uint16_t>::write(std::uint16_t newValue) {
-  impl->delegate.writeUInt16(operationInfo.address, newValue,
-      shared_from_this());
+  impl->delegate.writeUInt16(
+    operationInfo.address, newValue, shared_from_this(), readbackMode
+  );
 }
 
 template<>
 inline void MrfConsistentAsynchronousMemoryAccess::MrfConsistentAsynchronousMemoryAccess::Impl::UpdateCallback<
     std::uint32_t>::write(std::uint32_t newValue) {
-  impl->delegate.writeUInt32(operationInfo.address, newValue,
-      shared_from_this());
+  impl->delegate.writeUInt32(
+    operationInfo.address, newValue, shared_from_this(), readbackMode
+  );
 }
 
 template<typename T>

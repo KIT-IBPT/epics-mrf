@@ -27,6 +27,8 @@
  * of the GNU LGPL version 3 or newer.
  */
 
+#include <stdexcept>
+
 #include "MrfConsistentAsynchronousMemoryAccess.h"
 
 namespace anka {
@@ -122,7 +124,17 @@ void MrfConsistentAsynchronousMemoryAccess::Impl::writeUInt32(
 }
 
 void MrfConsistentAsynchronousMemoryAccess::Impl::updateUInt16(
-    std::uint32_t address, std::shared_ptr<UpdatingCallbackUInt16> callback) {
+  std::uint32_t address,
+  std::shared_ptr<UpdatingCallbackUInt16> callback,
+  ReadbackMode readbackMode
+) {
+  // An update operation always reads the register, so we cannot support
+  // writing without reading from the register.
+  if (readbackMode == ReadbackMode::mustNot) {
+    throw std::invalid_argument(
+      "ReadbackMode::mustNot is not supported for update operations."
+    );
+  }
   bool canRun;
   OperationInfo info;
   info.type = OperationType::updateUInt16;
@@ -137,6 +149,7 @@ void MrfConsistentAsynchronousMemoryAccess::Impl::updateUInt16(
     wrappingCallback->operationInfo = info;
     wrappingCallback->impl = shared_from_this();
     wrappingCallback->delegate = callback;
+    wrappingCallback->readbackMode = readbackMode;
     updateUInt16Callbacks.insert(std::make_pair(info.id, wrappingCallback));
     canRun = canRunOperation(info);
     if (canRun) {
@@ -153,7 +166,17 @@ void MrfConsistentAsynchronousMemoryAccess::Impl::updateUInt16(
 }
 
 void MrfConsistentAsynchronousMemoryAccess::Impl::updateUInt32(
-    std::uint32_t address, std::shared_ptr<UpdatingCallbackUInt32> callback) {
+  std::uint32_t address,
+  std::shared_ptr<UpdatingCallbackUInt32> callback,
+  ReadbackMode readbackMode
+) {
+  // An update operation always reads the register, so we cannot support
+  // writing without reading from the register.
+  if (readbackMode == ReadbackMode::mustNot) {
+    throw std::invalid_argument(
+      "ReadbackMode::mustNot is not supported for update operations."
+    );
+  }
   bool canRun;
   OperationInfo info;
   info.type = OperationType::updateUInt32;
@@ -168,6 +191,7 @@ void MrfConsistentAsynchronousMemoryAccess::Impl::updateUInt32(
     wrappingCallback->operationInfo = info;
     wrappingCallback->impl = shared_from_this();
     wrappingCallback->delegate = callback;
+    wrappingCallback->readbackMode = readbackMode;
     updateUInt32Callbacks.insert(std::make_pair(info.id, wrappingCallback));
     canRun = canRunOperation(info);
     if (canRun) {

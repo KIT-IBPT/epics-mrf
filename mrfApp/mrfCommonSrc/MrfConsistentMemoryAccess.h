@@ -1,6 +1,6 @@
 /*
- * Copyright 2015 aquenos GmbH.
- * Copyright 2015 Karlsruhe Institute of Technology.
+ * Copyright 2015-2026 aquenos GmbH.
+ * Copyright 2015-2026 Karlsruhe Institute of Technology.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -52,6 +52,11 @@ public:
    * successfully written to the register, the callback's success method is
    * called. If the read or write operation fails, the callback's failure method
    * is called.
+   *
+   * The value passed to the success method is only guaranteed to be the value
+   * read back from the register (after writing to it) if the update operation
+   * uses ReadbackMode::must. With ReadbackMode::may, the value passed to the
+   * success method must not be used.
    */
   template<typename T>
   class UpdatingCallback: public Callback<T> {
@@ -106,9 +111,18 @@ public:
    * the updated value is written to the register. Other write or update
    * operations to the same register are blocked until this process has
    * finished. This method does not block.
+   *
+   * The readback mode only applies to the write part of the update operation.
+   * When using ReadbackMode::may, the value passed to the callback's success
+   * method must not be used. ReadbackMode::mustNot is not supported because
+   * an update operation always reads the register before writing to it. If
+   * it is specified, this method throws std::invalid_argument.
    */
-  virtual void updateUInt16(std::uint32_t address,
-      std::shared_ptr<UpdatingCallbackUInt16> callback) =0;
+  virtual void updateUInt16(
+    std::uint32_t address,
+    std::shared_ptr<UpdatingCallbackUInt16> callback,
+    ReadbackMode readbackMode = ReadbackMode::must
+  ) = 0;
 
   /**
    * Updates an unsigned 32-bit register in a consistent way. The register's
@@ -116,20 +130,38 @@ public:
    * the updated value is written to the register. Other write or update
    * operations to the same register are blocked until this process has
    * finished. This method does not block.
+   *
+   * The readback mode only applies to the write part of the update operation.
+   * When using ReadbackMode::may, the value passed to the callback's success
+   * method must not be used. ReadbackMode::mustNot is not supported because
+   * an update operation always reads the register before writing to it. If
+   * it is specified, this method throws std::invalid_argument.
    */
-  virtual void updateUInt32(std::uint32_t address,
-      std::shared_ptr<UpdatingCallbackUInt32> callback) =0;
+  virtual void updateUInt32(
+    std::uint32_t address,
+    std::shared_ptr<UpdatingCallbackUInt32> callback,
+    ReadbackMode readbackMode = ReadbackMode::must
+  ) = 0;
 
   /**
    * Writes a value to an unsigned 16-bit register using the specified mask.
    * Only those bits of the value that are set in mask are written to the
    * register. The other bits are copied from the previous value of the
    * register. The method blocks until the operation has finished (either
-   * successfully or unsuccessfully). On success, the value read from the memory
-   * (after writing to it) is returned. On failure, an exception is thrown.
+   * successfully or unsuccessfully). On success, the value read from the
+   * memory (after writing to it) may be returned (depending on the specified
+   * readback mode). On failure, an exception is thrown.
+   *
+   * ReadbackMode::mustNot is not supported because the register is read
+   * before writing to it. If it is specified, this method throws
+   * std::invalid_argument.
    */
-  virtual std::uint16_t writeUInt16(std::uint32_t address, std::uint16_t value,
-      std::uint16_t mask);
+  virtual std::uint16_t writeUInt16(
+    std::uint32_t address,
+    std::uint16_t value,
+    std::uint16_t mask,
+    ReadbackMode readbackMode = ReadbackMode::must
+  );
 
   /**
    * Writes a value to an unsigned 16-bit register using the specified mask.
@@ -138,21 +170,41 @@ public:
    * register. This method does not block. The operation is queued and executed
    * asynchronously. When the operation finishes, the specified callback is
    * called. Implementations that can update registers atomically without
-   * blocking might call the callback directly in the calling thread.
+   * blocking might call the callback directly in the calling thread. The value
+   * passed to the callback's success method is only guaranteed to be the value
+   * read back from the register if the readback mode is ReadbackMode::must.
+   *
+   * ReadbackMode::mustNot is not supported because the register is read
+   * before writing to it. If it is specified, this method throws
+   * std::invalid_argument (instead of calling the callback).
    */
-  virtual void writeUInt16(std::uint32_t address, std::uint16_t value,
-      std::uint16_t mask, std::shared_ptr<CallbackUInt16> callback);
+  virtual void writeUInt16(
+    std::uint32_t address,
+    std::uint16_t value,
+    std::uint16_t mask,
+    std::shared_ptr<CallbackUInt16> callback,
+    ReadbackMode readbackMode = ReadbackMode::must
+  );
 
   /**
    * Writes a value to an unsigned 32-bit register using the specified mask.
    * Only those bits of the value that are set in mask are written to the
    * register. The other bits are copied from the previous value of the
    * register. The method blocks until the operation has finished (either
-   * successfully or unsuccessfully). On success, the value read from the memory
-   * (after writing to it) is returned. On failure, an exception is thrown.
+   * successfully or unsuccessfully). On success, the value read from the
+   * memory (after writing to it) may be returned (depending on the specified
+   * readback mode). On failure, an exception is thrown.
+   *
+   * ReadbackMode::mustNot is not supported because the register is read
+   * before writing to it. If it is specified, this method throws
+   * std::invalid_argument.
    */
-  virtual std::uint32_t writeUInt32(std::uint32_t address, std::uint32_t value,
-      std::uint32_t mask);
+  virtual std::uint32_t writeUInt32(
+    std::uint32_t address,
+    std::uint32_t value,
+    std::uint32_t mask,
+    ReadbackMode readbackMode = ReadbackMode::must
+  );
 
   /**
    * Writes a value to an unsigned 32-bit register using the specified mask.
@@ -161,10 +213,21 @@ public:
    * register. This method does not block. The operation is queued and executed
    * asynchronously. When the operation finishes, the specified callback is
    * called. Implementations that can update registers atomically without
-   * blocking might call the callback directly in the calling thread.
+   * blocking might call the callback directly in the calling thread. The value
+   * passed to the callback's success method is only guaranteed to be the value
+   * read back from the register if the readback mode is ReadbackMode::must.
+   *
+   * ReadbackMode::mustNot is not supported because the register is read
+   * before writing to it. If it is specified, this method throws
+   * std::invalid_argument (instead of calling the callback).
    */
-  virtual void writeUInt32(std::uint32_t address, std::uint32_t value,
-      std::uint32_t mask, std::shared_ptr<CallbackUInt32> callback);
+  virtual void writeUInt32(
+    std::uint32_t address,
+    std::uint32_t value,
+    std::uint32_t mask,
+    std::shared_ptr<CallbackUInt32> callback,
+    ReadbackMode readbackMode = ReadbackMode::must
+  );
 
   // We want the methods from the base class to participate in overload
   // resolution.

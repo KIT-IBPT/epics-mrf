@@ -1,6 +1,6 @@
 /*
- * Copyright 2015-2024 aquenos GmbH.
- * Copyright 2015-2024 Karlsruhe Institute of Technology.
+ * Copyright 2015-2026 aquenos GmbH.
+ * Copyright 2015-2026 Karlsruhe Institute of Technology.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as
@@ -122,35 +122,55 @@ public:
 };
 }
 
-void MrfConsistentMemoryAccess::writeUInt16(std::uint32_t address,
-    std::uint16_t value, std::uint16_t mask,
-    std::shared_ptr<CallbackUInt16> callback) {
-  std::shared_ptr<UpdatingCallbackImpl<std::uint16_t>> internalCallback =
-      std::make_shared<UpdatingCallbackImpl<std::uint16_t>>(value, mask,
-          callback);
-  updateUInt16(address, internalCallback);
+void MrfConsistentMemoryAccess::writeUInt16(
+  std::uint32_t address,
+  std::uint16_t value,
+  std::uint16_t mask,
+  std::shared_ptr<CallbackUInt16> callback,
+  ReadbackMode readbackMode
+) {
+  std::shared_ptr<UpdatingCallbackImpl<std::uint16_t>> internalCallback = (
+    std::make_shared<UpdatingCallbackImpl<std::uint16_t>>(
+      value, mask, callback
+    )
+  );
+  updateUInt16(address, internalCallback, readbackMode);
 }
 
-void MrfConsistentMemoryAccess::writeUInt32(std::uint32_t address,
-    std::uint32_t value, std::uint32_t mask,
-    std::shared_ptr<CallbackUInt32> callback) {
-  std::shared_ptr<UpdatingCallbackImpl<std::uint32_t>> internalCallback =
-      std::make_shared<UpdatingCallbackImpl<std::uint32_t>>(value, mask,
-          callback);
-  updateUInt32(address, internalCallback);
+void MrfConsistentMemoryAccess::writeUInt32(
+  std::uint32_t address,
+  std::uint32_t value,
+  std::uint32_t mask,
+  std::shared_ptr<CallbackUInt32> callback,
+  ReadbackMode readbackMode
+) {
+  std::shared_ptr<UpdatingCallbackImpl<std::uint32_t>> internalCallback = (
+    std::make_shared<UpdatingCallbackImpl<std::uint32_t>>(
+      value, mask, callback
+    )
+  );
+  updateUInt32(address, internalCallback, readbackMode);
 }
 
-std::uint16_t MrfConsistentMemoryAccess::writeUInt16(std::uint32_t address,
-    std::uint16_t value, std::uint16_t mask) {
+std::uint16_t MrfConsistentMemoryAccess::writeUInt16(
+  std::uint32_t address,
+  std::uint16_t value,
+  std::uint16_t mask,
+  ReadbackMode readbackMode
+) {
   auto callback = std::make_shared<SynchronousCallbackImpl<std::uint16_t>>();
-  writeUInt16(address, value, mask, callback);
+  writeUInt16(address, value, mask, callback, readbackMode);
   return callback->getResult();
 }
 
-std::uint32_t MrfConsistentMemoryAccess::writeUInt32(std::uint32_t address,
-    std::uint32_t value, std::uint32_t mask) {
+std::uint32_t MrfConsistentMemoryAccess::writeUInt32(
+  std::uint32_t address,
+  std::uint32_t value,
+  std::uint32_t mask,
+  ReadbackMode readbackMode
+) {
   auto callback = std::make_shared<SynchronousCallbackImpl<std::uint32_t>>();
-  writeUInt32(address, value, mask, callback);
+  writeUInt32(address, value, mask, callback, readbackMode);
   return callback->getResult();
 }
 
