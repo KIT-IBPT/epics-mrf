@@ -10,7 +10,7 @@
 # Inside the device, the interrupt flags are not masked. This means that flags
 # might be set even though the corresponding interrupt is not enabled. In order
 # to get behavior that resembles the behavior when accessing a device via mmap()
-# (in this case we can have direct interrupt handling), we internall calculate
+# (in this case we can have direct interrupt handling), we internally calculate
 # the interrupt mask and apply it to the flags read from the register. This way,
 # flags will never be activated when the corresponding interrupt is not enabled
 # (or interrupts are globally disabled).
@@ -32,7 +32,7 @@
 record(longin, "@PV_PREFIX@Intrnl:IRQStatus") {
   field(DTYP, "MRF Memory")
   field(INP,  "@$(DEVICE) @ADDR(0x0008)@ uint32")
-  field(FLNK, "@PV_PREFIX@Intrnl:IRQStatusReset")
+  field(FLNK, "@PV_PREFIX@Intrnl:IRQStatusUpdateMask")
 }
 
 record(bo, "@PV_PREFIX@IRQ:Status:Update") {
@@ -47,18 +47,6 @@ record(fanout, "@PV_PREFIX@IRQ:Status:Scan") {
   field(DESC, "Periodically updates the IRQ flags")
   field(SCAN, "1 second")
   field(FLNK, "@PV_PREFIX@IRQ:Status:Update")
-}
-
-# Interrupt flags are reset by writing one to them. We write to all bits that
-# were present in the status. This way, there is no risk of a race condition in
-# which we would reset a flag indicating a condition that occurred after reading
-# the flags.
-record(longout, "@PV_PREFIX@Intrnl:IRQStatusReset") {
-  field(DTYP, "MRF Memory")
-  field(OUT,  "@$(DEVICE) @ADDR(0x0008)@ uint32 no_verify")
-  field(OMSL, "closed_loop")
-  field(DOL,  "@PV_PREFIX@Intrnl:IRQStatus")
-  field(FLNK, "@PV_PREFIX@Intrnl:IRQStatusUpdateMask")
 }
 
 record(seq, "@PV_PREFIX@Intrnl:IRQStatusUpdateMask") {
@@ -162,6 +150,21 @@ record(calcout, "@PV_PREFIX@Intrnl:IRQUpdateRXViolation") {
   field(INPA, "@PV_PREFIX@IRQ:Status.B0 MSS")
   field(INPB, "@PV_PREFIX@IRQ:RXViolation:Status")
   field(OUT,  "@PV_PREFIX@IRQ:RXViolation:Status MSS PP")
+  field(FLNK, "@PV_PREFIX@Intrnl:IRQStatusReset")
+}
+
+# Interrupt flags are reset by writing one to them. We write to all bits that
+# were present in the status. This way, there is no risk of a race condition in
+# which we would reset a flag indicating a condition that occurred after
+# reading the flags. If none of the bits are set, we do not have to write
+# anything at all, because there are no interrupt flags to be reset.
+record(longout, "@PV_PREFIX@Intrnl:IRQStatusReset") {
+  field(DTYP, "MRF Memory")
+  field(OUT,  "@$(DEVICE) @ADDR(0x0008)@ uint32 no_verify")
+  field(OMSL, "closed_loop")
+  field(DOL,  "@PV_PREFIX@Intrnl:IRQStatus")
+  field(SDIS, "@PV_PREFIX@Intrnl:IRQStatus")
+  field(DISV, "0")
 }
 
 record(bi, "@PV_PREFIX@IRQ:SeqRAM1Stop:Status") {
