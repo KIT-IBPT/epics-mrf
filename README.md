@@ -27,10 +27,10 @@ Ready-to-use panels for Control System Studio for the aforementioned devices are
 supplied with this device support.
 
 For the VME-EVM-300 and VME-EVR-300, please ensure that the newest firmware is
-installed on the SAM3X microcontroller. This is needed in order to support the
-UDP/IP based protocol. You can download the firmware and installation
-instructions from the [respective GitHub repository](
-https://github.com/jpietari/VME-SAM3X).
+installed on the SAM3X microcontroller. In order to support the UDP/IP based
+protocol, at least release 29.05.2026 of the firmware is needed. You can
+download the firmware and installation instructions from the [respective GitHub
+repository](https://github.com/jpietari/VME-SAM3X).
 
 Documentation
 -------------
