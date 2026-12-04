@@ -56,7 +56,7 @@ MrfUdpPacket::MrfUdpPacket(
     std::int8_t status) {
   this->packet.accessType = accessType;
   this->packet.address = htonl(address);
-  this->packet.data = htonl(data);
+  this->packet.data = htons(data);
   this->packet.ref = htonl(ref);
   this->packet.status = status;
 }
