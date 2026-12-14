@@ -1,0 +1,93 @@
+# @INPUT_DESCRIPTION@ phase monitoring register.
+
+# We read the whole register once and extract the individual fields from this
+# value, so that the register is only read once per scan cycle.
+record(longin, "@PV_PREFIX@Intrnl:@INPUT_NAME@:PhaseMon") {
+  field(DTYP, "MRF Memory")
+  field(INP,  "@$(DEVICE) @INPUT_ADDR@ uint32")
+  field(SCAN, "1 second")
+  field(FLNK, "@PV_PREFIX@@INPUT_NAME@:PhaseMon:DBusPhase")
+}
+
+record(bi, "@PV_PREFIX@@INPUT_NAME@:PhaseMon:DBusPhase") {
+  field(DESC, "@INPUT_DESCRIPTION@ d.bus phase at rising edge")
+  field(DTYP, "Raw Soft Channel")
+  field(INP,  "@PV_PREFIX@Intrnl:@INPUT_NAME@:PhaseMon MSS")
+  field(MASK, "0x40000000")
+  field(FLNK, "@PV_PREFIX@@INPUT_NAME@:PhaseMon:FallingEdge")
+  # TODO Find out what 0 and 1 mean.
+  field(ZNAM, "0")
+  field(ONAM, "1")
+}
+
+record(mbbi, "@PV_PREFIX@@INPUT_NAME@:PhaseMon:FallingEdge") {
+  field(DESC, "@INPUT_DESCRIPTION@ falling edge phase")
+  field(DTYP, "Raw Soft Channel")
+  field(INP,  "@PV_PREFIX@Intrnl:@INPUT_NAME@:PhaseMon MSS")
+  field(NOBT, "4")
+  field(SHFT, "8")
+  field(FLNK, "@PV_PREFIX@@INPUT_NAME@:PhaseMon:RisingEdge")
+  field(ZRVL, "15")
+  field(ZRST, "No edge detected")
+  field(ONVL, "14")
+  field(ONST, "Between 180° and 270°")
+  field(TWVL, "12")
+  field(TWST, "Between 90° and 180°")
+  field(THVL, "8")
+  field(THST, "Between 0° and 90°")
+  field(FRVL, "0")
+  field(FRST, "Between 270° and 0°")
+  field(UNSV, "INVALID")
+}
+
+record(mbbi, "@PV_PREFIX@@INPUT_NAME@:PhaseMon:RisingEdge") {
+  field(DESC, "@INPUT_DESCRIPTION@ rising edge phase")
+  field(DTYP, "Raw Soft Channel")
+  field(INP,  "@PV_PREFIX@Intrnl:@INPUT_NAME@:PhaseMon MSS")
+  field(NOBT, "4")
+  field(SHFT, "0")
+  field(ZRVL, "0")
+  field(ZRST, "No edge detected")
+  field(ONVL, "1")
+  field(ONST, "Between 180° and 270°")
+  field(TWVL, "3")
+  field(TWST, "Between 90° and 180°")
+  field(THVL, "7")
+  field(THST, "Between 0° and 90°")
+  field(FRVL, "15")
+  field(FRST, "Between 270° and 0°")
+  field(UNSV, "INVALID")
+}
+
+record(bo, "@PV_PREFIX@@INPUT_NAME@:PhaseMon:Reset") {
+  field(DESC, "Reset @INPUT_DESCRIPTION@ phase monitoring")
+  field(ZNAM, "Reset")
+  field(ONAM, "Reset")
+  field(FLNK, "@PV_PREFIX@Intrnl:@INPUT_NAME@:PhaseMon:Reset")
+}
+
+# After resetting the phase monitoring, we read the register again, so that
+# the reset is reflected in the records immediately.
+record(bo, "@PV_PREFIX@Intrnl:@INPUT_NAME@:PhaseMon:Reset") {
+  field(DTYP, "MRF Memory")
+  field(OUT,  "@$(DEVICE) @INPUT_ADDR@[31] uint32 no_verify")
+  field(OMSL, "closed_loop")
+  field(DOL,  "@PV_PREFIX@Intrnl:True")
+  field(FLNK, "@PV_PREFIX@Intrnl:@INPUT_NAME@:PhaseMon")
+  field(ZNAM, "No reset")
+  field(ONAM, "Reset")
+}
+
+record(mbbo, "@PV_PREFIX@@INPUT_NAME@:SamplingPhase") {
+  field(DESC, "@INPUT_DESCRIPTION@ sampling phase")
+  field(DTYP, "MRF Memory")
+  field(OUT,  "@$(DEVICE) @INPUT_ADDR@[25:24] uint32")
+  field(ZRVL, "0")
+  field(ZRST, "0°")
+  field(ONVL, "1")
+  field(ONST, "90°")
+  field(TWVL, "2")
+  field(TWST, "180°")
+  field(THVL, "3")
+  field(THST, "270°")
+}

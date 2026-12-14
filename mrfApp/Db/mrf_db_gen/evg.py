@@ -77,10 +77,23 @@ class EVG(MRFCommon):
         self.add_to_write_all_pvs_list("Intrnl:WriteAll:Common")
 
     def _front_panel_input(self, input_number: int) -> None:
-        address = 0x0500 + 4 * input_number
-        self._input(f"FPIn{input_number}", f"FP input {input_number}", address)
-        # TODO For gen2 devices, each of the up to three front-panel inputs
-        # also has a phase monitoring register.
+        input_description = f"FP input {input_number}"
+        input_name = f"FPIn{input_number}"
+        self._input(input_name, input_description, 0x0500 + 4 * input_number)
+        # Gen. 2 devices also have a phase monitoring register for their
+        # front-panel inputs.
+        if self._config.feature_level == FeatureLevel.GEN2:
+            self.write_template(
+                "evg-template-fp-input-phase-monitoring",
+                variables={
+                    "INPUT_ADDR": self.render_address(
+                        0x520 + 4 * input_number
+                    ),
+                    "INPUT_DESCRIPTION": input_description,
+                    "INPUT_NAME": input_name,
+                },
+            )
+            self.add_to_write_all_pvs_list(f"{input_name}:SamplingPhase")
 
     def _front_panel_output(self, output_number: int) -> None:
         address = 0x0400 + 2 * output_number
@@ -100,8 +113,8 @@ class EVG(MRFCommon):
         input_installed_description: str = "",
     ) -> None:
         # TODO For gen2 devices, also add a record for the respective input
-        #   state register. For performance reasonse, we might only want to
-        #   read the whole register once, and then extract the information for
+        #   state register. For performance reasons, we might only want to read
+        #   the whole register once, and then extract the information for
         #   individual inputs into the respective records.
         # TODO For gen2 devices, the input mapping registers have additional
         #   fields for mapping to a sequence event mask bit, a sequence event
