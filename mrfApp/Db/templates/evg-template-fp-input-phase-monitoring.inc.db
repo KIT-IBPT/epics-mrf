@@ -1,11 +1,16 @@
 # @INPUT_DESCRIPTION@ phase monitoring register.
 
+record(fanout, "@PV_PREFIX@@INPUT_NAME@:PhaseMon:Scan") {
+  field(DESC, "Triggers scanning of phase mon. records")
+  field(SCAN, "1 second")
+  field(FLNK, "@PV_PREFIX@Intrnl:@INPUT_NAME@:PhaseMon")
+}
+
 # We read the whole register once and extract the individual fields from this
 # value, so that the register is only read once per scan cycle.
 record(longin, "@PV_PREFIX@Intrnl:@INPUT_NAME@:PhaseMon") {
   field(DTYP, "MRF Memory")
   field(INP,  "@$(DEVICE) @INPUT_ADDR@ uint32")
-  field(SCAN, "1 second")
   field(FLNK, "@PV_PREFIX@@INPUT_NAME@:PhaseMon:DBusPhase")
 }
 

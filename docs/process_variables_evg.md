@@ -445,6 +445,30 @@ which has to be replaced with the input-specific prefix.
 <td>In:MapTo:SeqRAMTrig$</td>
 <td>SequenceRAM trigger flag. If enabled (1), a trigger on the respective input causes the trigger of sequence RAM trigger $. If disabled (0) no such trigger is generated.</td>
 </tr>
+<tr>
+<td>In:PhaseMon:DBusPhase</td>
+<td>Phase of the distributed bus sampled on the rising edge of the input signal (read-only). On devices that provide this flag, the distributed bus runs at half the rate of the event clock, so when the input signal is an external clock with an even sub-harmonic of the event clock, the phase of the distributed bus relative to this signal is arbitrary after restarting the system. This flag can be used to verify that the phase is correct. This flag is only available for front-panel inputs of devices with phase monitoring support (e.g. VME-EVM-300). This PV is updated when <code>In:PhaseMon:Scan</code> is processed.</td>
+</tr>
+<tr>
+<td>In:PhaseMon:FallingEdge</td>
+<td>Position of the last falling edge of the input signal relative to the event clock (read-only). The value is one of “No edge detected” (0), “Between 180° and 270°” (1), “Between 90° and 180°” (2), “Between 0° and 90°” (3), and “Between 270° and 0°” (4). Any other value read from the hardware results in an INVALID alarm. If the input signal is phase locked to the event clock, this value should be stable or toggle between two neighboring values when the edge is close to a sampling point. This PV is only available for front-panel inputs of devices with phase monitoring support (e.g. VME-EVM-300). This PV is updated when <code>In:PhaseMon:Scan</code> is processed.</td>
+</tr>
+<tr>
+<td>In:PhaseMon:Reset</td>
+<td>Writing to this record resets the phase monitoring values (<code>In:PhaseMon:FallingEdge</code> and <code>In:PhaseMon:RisingEdge</code>) to “No edge detected”. Afterward, the phase monitoring register is read again, so that the reset is reflected immediately. This PV is only available for front-panel inputs of devices with phase monitoring support (e.g. VME-EVM-300).</td>
+</tr>
+<tr>
+<td>In:PhaseMon:RisingEdge</td>
+<td>Position of the last rising edge of the input signal relative to the event clock (read-only). The value is one of “No edge detected” (0), “Between 180° and 270°” (1), “Between 90° and 180°” (2), “Between 0° and 90°” (3), and “Between 270° and 0°” (4). Any other value read from the hardware results in an INVALID alarm. This PV is only available for front-panel inputs of devices with phase monitoring support (e.g. VME-EVM-300). This PV is updated when <code>In:PhaseMon:Scan</code> is processed.</td>
+</tr>
+<tr>
+<td>In:PhaseMon:Scan</td>
+<td>Triggers periodic polling of the phase monitoring register, which updates <code>In:PhaseMon:DBusPhase</code>, <code>In:PhaseMon:FallingEdge</code>, and <code>In:PhaseMon:RisingEdge</code>. Its <code>SCAN</code> field can be changed in order to change the rate at which this register is polled. By default, it is polled once per second. This PV is only available for front-panel inputs of devices with phase monitoring support (e.g. VME-EVM-300).</td>
+</tr>
+<tr>
+<td>In:SamplingPhase</td>
+<td>Phase of the event clock with which the input signal is sampled. The value is one of “0°” (0), “90°” (1), “180°” (2), and “270°” (3). For a signal that is phase locked to the event clock, the sampling point should be chosen as far as possible from the edge position reported by <code>In:PhaseMon:RisingEdge</code> or <code>In:PhaseMon:FallingEdge</code>. For example, for a rising edge between 90° and 180°, sampling at 0° is the best choice, and for a rising edge between 0° and 90°, sampling at 270° is the best choice. This selection is not automated. This PV is only available for front-panel inputs of devices with phase monitoring support (e.g. VME-EVM-300).</td>
+</tr>
 </table>
 
 
