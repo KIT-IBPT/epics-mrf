@@ -44,33 +44,33 @@ record(fanout, "@PV_PREFIX@Event:MapRAM@MAP_RAM_NUM@:WriteAll") {
 
 record(bo, "@PV_PREFIX@Event:MapRAM@MAP_RAM_NUM@:InternalFunctions:WriteAll") {
   field(DESC, "Send all int.f. mappings to the device.")
-  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:InternalFunctions:Copy")
+  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:IntFuncs:Copy")
   field(ZNAM, "Write all")
   field(ONAM, "Write all")
 }
 
 record(bo, "@PV_PREFIX@Event:MapRAM@MAP_RAM_NUM@:TrigPulseGens:WriteAll") {
   field(DESC, "Send all t. p. mappings to the device.")
-  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:TrigPulseGens:Copy")
+  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:TrigPGs:Copy")
   field(ZNAM, "Write all")
   field(ONAM, "Write all")
 }
 
 record(bo, "@PV_PREFIX@Event:MapRAM@MAP_RAM_NUM@:SetPulseGens:WriteAll") {
   field(DESC, "Send all s. p. mappings to the device.")
-  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:SetPulseGens:Copy")
+  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:SetPGs:Copy")
   field(ZNAM, "Write all")
   field(ONAM, "Write all")
 }
 
 record(bo, "@PV_PREFIX@Event:MapRAM@MAP_RAM_NUM@:ResetPulseGens:WriteAll") {
   field(DESC, "Send all r. p. mappings to the device.")
-  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:ResetPulseGens:Copy")
+  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:ResetPGs:Copy")
   field(ZNAM, "Write all")
   field(ONAM, "Write all")
 }
 
-record(aSub, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:InternalFunctions:Copy") {
+record(aSub, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:IntFuncs:Copy") {
   field(SNAM, "mrfArrayCopy")
   field(EFLG, "NEVER")
   field(FTA, "ULONG")
@@ -78,11 +78,11 @@ record(aSub, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:InternalFunctions:Copy
   field(INPA, "@PV_PREFIX@Event:MapRAM@MAP_RAM_NUM@:InternalFunctions")
   field(FTVA,  "ULONG")
   field(NOVA,  "256")
-  field(OUTA, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:InternalFunctions:WriteAll NPP")
-  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:InternalFunctions:WriteAll")
+  field(OUTA, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:IntFuncs:WriteAll NPP")
+  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:IntFuncs:WriteAll")
 }
 
-record(aSub, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:TrigPulseGens:Copy") {
+record(aSub, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:TrigPGs:Copy") {
   field(SNAM, "mrfArrayCopy")
   field(EFLG, "NEVER")
   field(FTA, "ULONG")
@@ -90,11 +90,11 @@ record(aSub, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:TrigPulseGens:Copy") {
   field(INPA, "@PV_PREFIX@Event:MapRAM@MAP_RAM_NUM@:TrigPulseGens")
   field(FTVA,  "ULONG")
   field(NOVA,  "256")
-  field(OUTA, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:TrigPulseGens:WriteAll NPP")
-  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:TrigPulseGens:WriteAll")
+  field(OUTA, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:TrigPGs:WriteAll NPP")
+  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:TrigPGs:WriteAll")
 }
 
-record(aSub, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:SetPulseGens:Copy") {
+record(aSub, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:SetPGs:Copy") {
   field(SNAM, "mrfArrayCopy")
   field(EFLG, "NEVER")
   field(FTA, "ULONG")
@@ -102,11 +102,11 @@ record(aSub, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:SetPulseGens:Copy") {
   field(INPA, "@PV_PREFIX@Event:MapRAM@MAP_RAM_NUM@:SetPulseGens")
   field(FTVA,  "ULONG")
   field(NOVA,  "256")
-  field(OUTA, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:SetPulseGens:WriteAll NPP")
-  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:SetPulseGens:WriteAll")
+  field(OUTA, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:SetPGs:WriteAll NPP")
+  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:SetPGs:WriteAll")
 }
 
-record(aSub, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:ResetPulseGens:Copy") {
+record(aSub, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:ResetPGs:Copy") {
   field(SNAM, "mrfArrayCopy")
   field(EFLG, "NEVER")
   field(FTA, "ULONG")
@@ -114,32 +114,32 @@ record(aSub, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:ResetPulseGens:Copy") 
   field(INPA, "@PV_PREFIX@Event:MapRAM@MAP_RAM_NUM@:ResetPulseGens")
   field(FTVA,  "ULONG")
   field(NOVA,  "256")
-  field(OUTA, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:ResetPulseGens:WriteAll NPP")
-  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:ResetPulseGens:WriteAll")
+  field(OUTA, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:ResetPGs:WriteAll NPP")
+  field(FLNK, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:ResetPGs:WriteAll")
 }
 
-record(waveform, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:InternalFunctions:WriteAll") {
+record(waveform, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:IntFuncs:WriteAll") {
   field(DTYP, "MRF Memory Output")
   field(INP,  "@$(DEVICE) @MAP_RAM_INT_FUNCS_ADDR@ uint32 no_read_on_init element_distance=12")
   field(FTVL, "ULONG")
   field(NELM, "256")
 }
 
-record(waveform, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:TrigPulseGens:WriteAll") {
+record(waveform, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:TrigPGs:WriteAll") {
   field(DTYP, "MRF Memory Output")
   field(INP,  "@$(DEVICE) @MAP_RAM_TRIG_PULSE_GENS_ADDR@ uint32 no_read_on_init element_distance=12")
   field(FTVL, "ULONG")
   field(NELM, "256")
 }
 
-record(waveform, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:SetPulseGens:WriteAll") {
+record(waveform, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:SetPGs:WriteAll") {
   field(DTYP, "MRF Memory Output")
   field(INP,  "@$(DEVICE) @MAP_RAM_SET_PULSE_GENS_ADDR@ uint32 no_read_on_init element_distance=12")
   field(FTVL, "ULONG")
   field(NELM, "256")
 }
 
-record(waveform, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:ResetPulseGens:WriteAll") {
+record(waveform, "@PV_PREFIX@Intrnl:Event:MapRAM@MAP_RAM_NUM@:ResetPGs:WriteAll") {
   field(DTYP, "MRF Memory Output")
   field(INP,  "@$(DEVICE) @MAP_RAM_RESET_PULSE_GENS_ADDR@ uint32 no_read_on_init element_distance=12")
   field(FTVL, "ULONG")

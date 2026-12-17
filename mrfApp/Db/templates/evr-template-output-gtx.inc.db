@@ -141,7 +141,7 @@ record(fanout, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:Mode:Processed") {
   field(SELL, "@PV_PREFIX@@OUTPUT_NAME@:Mode")
   field(SELM, "Specified")
   field(LNK0, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PulseMode:WriteAll")
-  field(LNK2, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:RestoreShared")
+  field(LNK2, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:RestoreShared")
 }
 
 record(bo, "@PV_PREFIX@@OUTPUT_NAME@:Reset") {
@@ -220,7 +220,7 @@ record(waveform, "@PV_PREFIX@@OUTPUT_NAME@:PatternMode:Samples") {
 # write all elements when something got out of sync.
 record(bo, "@PV_PREFIX@@OUTPUT_NAME@:PatternMode:Samples:WriteAll") {
   field(DESC, "Send all samples to the device")
-  field(FLNK, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:Copy")
+  field(FLNK, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:Copy")
   field(ZNAM, "Write all")
   field(ONAM, "Write all")
 }
@@ -228,20 +228,20 @@ record(bo, "@PV_PREFIX@@OUTPUT_NAME@:PatternMode:Samples:WriteAll") {
 # We split the array in a part where the memory is shared with the pulse mode
 # and a part that is used exclusively. We do not write the shared part when
 # operating in pulse mode.
-record(fanout, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:Copy") {
-  field(LNK1, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:Copy:Shared")
-  field(LNK2, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:Copy:Exclusive")
+record(fanout, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:Copy") {
+  field(LNK1, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:Copy:Shared")
+  field(LNK2, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:Copy:Exclusive")
 }
 
 # When the mode is switched to pattern mode, we want to restore the shared part
 # of the memory and write all changes to the exclusive memory that might not
 # have been written because the record was disabled.
-record(fanout, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:RestoreShared") {
+record(fanout, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:RestoreShared") {
   field(LNK1, "@PV_PREFIX@@OUTPUT_NAME@:PatternMode:Samples")
-  field(LNK2, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:Copy:Shared")
+  field(LNK2, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:Copy:Shared")
 }
 
-record(aSub, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:Copy:Shared") {
+record(aSub, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:Copy:Shared") {
   field(SNAM, "mrfArraySubSequenceCopy")
   field(EFLG, "NEVER")
   field(FTA, "ULONG")
@@ -253,13 +253,13 @@ record(aSub, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:Copy:Shared") 
   field(INPC, "8")
   field(FTVA,  "ULONG")
   field(NOVA,  "8")
-  field(OUTA, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:WriteAll:Shared NPP")
-  field(FLNK, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:WriteAll:Shared")
+  field(OUTA, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:WriteAll:Shared NPP")
+  field(FLNK, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:WriteAll:Shared")
   field(SDIS, "@PV_PREFIX@@OUTPUT_NAME@:Mode")
   field(DISV, "0")
 }
 
-record(aSub, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:Copy:Exclusive") {
+record(aSub, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:Copy:Exclusive") {
   field(SNAM, "mrfArraySubSequenceCopy")
   field(EFLG, "NEVER")
   field(FTA, "ULONG")
@@ -271,18 +271,18 @@ record(aSub, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:Copy:Exclusive
   field(INPC, "4088")
   field(FTVA,  "ULONG")
   field(NOVA,  "4088")
-  field(OUTA, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:WriteAll:Exclusive NPP")
-  field(FLNK, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:WriteAll:Exclusive")
+  field(OUTA, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:WriteAll:Exclusive NPP")
+  field(FLNK, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:WriteAll:Exclusive")
 }
 
-record(waveform, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:WriteAll:Shared") {
+record(waveform, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:WriteAll:Shared") {
   field(DTYP, "MRF Memory Output")
   field(INP,  "@$(DEVICE) @OUTPUT_GTX_SAMPLES_00_LWORD_ADDR@ uint32 no_read_on_init")
   field(FTVL, "ULONG")
   field(NELM, "8")
 }
 
-record(waveform, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:WriteAll:Exclusive") {
+record(waveform, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:WriteAll:Exclusive") {
   field(DTYP, "MRF Memory Output")
   field(INP,  "@$(DEVICE) @OUTPUT_GTX_SAMPLES_EXCLUSIVE_ADDR@ uint32 no_read_on_init")
   field(FTVL, "ULONG")

@@ -154,12 +154,12 @@ record(waveform, "@PV_PREFIX@@OUTPUT_NAME@:PatternMode:Samples") {
 # write all elements when something got out of sync.
 record(bo, "@PV_PREFIX@@OUTPUT_NAME@:PatternMode:Samples:WriteAll") {
   field(DESC, "Send all samples to the device")
-  field(FLNK, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:Copy")
+  field(FLNK, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:Copy")
   field(ZNAM, "Write all")
   field(ONAM, "Write all")
 }
 
-record(aSub, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:Copy") {
+record(aSub, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:Copy") {
   field(SNAM, "mrfArrayCopy")
   field(EFLG, "NEVER")
   field(FTA, "ULONG")
@@ -167,11 +167,11 @@ record(aSub, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:Copy") {
   field(INPA, "@PV_PREFIX@@OUTPUT_NAME@:PatternMode:Samples")
   field(FTVA,  "ULONG")
   field(NOVA,  "2048")
-  field(OUTA, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:WriteAll NPP")
-  field(FLNK, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:WriteAll")
+  field(OUTA, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:WriteAll NPP")
+  field(FLNK, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:WriteAll")
 }
 
-record(waveform, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PatternMode:Samples:WriteAll") {
+record(waveform, "@PV_PREFIX@Intrnl:@OUTPUT_NAME@:PMode:Samples:WriteAll") {
   field(DTYP, "MRF Memory Output")
   field(INP,  "@$(DEVICE) @OUTPUT_CML_SAMPLES_ADDR@ uint32 no_read_on_init")
   field(FTVL, "ULONG")
